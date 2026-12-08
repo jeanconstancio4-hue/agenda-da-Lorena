@@ -25,6 +25,7 @@ jobs:
           npx cap add android
           npx cap sync android
           python3 scripts/inject_notifications.py --manifest android/app/src/main/AndroidManifest.xml
+          python3 scripts/inject_notifications.py --sound android/app/src/main/res/raw
       - name: Compilar APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
