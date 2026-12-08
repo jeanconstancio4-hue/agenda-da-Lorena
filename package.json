@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "mkdir -p www && unzip -o agenda-lorena.zip 'agenda-lorena/index.html' -d extracted && cp extracted/agenda-lorena/index.html www/index.html && npx cap sync android"
+    "build": "mkdir -p www && unzip -o agenda-lorena.zip 'agenda-lorena/index.html' -d extracted && cp extracted/agenda-lorena/index.html www/index.html && python3 scripts/inject_notifications.py && npx cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/local-notifications": "^7.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3"
