@@ -21,8 +21,10 @@ jobs:
           mkdir -p www
           unzip -o agenda-lorena.zip 'agenda-lorena/index.html' -d extracted
           cp extracted/agenda-lorena/index.html www/index.html
+          python3 scripts/inject_notifications.py
           npx cap add android
           npx cap sync android
+          python3 scripts/inject_notifications.py --manifest android/app/src/main/AndroidManifest.xml
       - name: Compilar APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
