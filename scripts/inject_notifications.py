@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import sys
+import math
+import wave
+import struct
 
 JS = r"""
 <script>
@@ -75,9 +78,10 @@ JS = r"""
 
       if (LocalNotifications.createChannel) {
         await LocalNotifications.createChannel({
-          id: "agenda-lembretes",
+          id: "agenda-lembretes-v2",
           name: "Lembretes da Agenda",
           description: "Avisos dos compromissos do dia seguinte",
+          sound: "sininho.wav",
           importance: 5,
           visibility: 1
         });
@@ -105,7 +109,7 @@ JS = r"""
             title: "Lembrete para amanhã",
             body: item.title + when,
             schedule: { at: reminder, allowWhileIdle: true },
-            channelId: "agenda-lembretes",
+            channelId: "agenda-lembretes-v2",
             extra: { source: "agenda-da-lorena" }
           });
         }
@@ -174,7 +178,30 @@ def patch_manifest():
         xml = xml[:pos+1] + "\n" + permission + xml[pos+1:]
         path.write_text(xml, encoding="utf-8")
 
+def create_bell(): 
+    target = Path(sys.argv[2])
+    target.mkdir(parents=True, exist_ok=True)
+    path = target / "sininho.wav"
+    rate = 44100
+    duration = 1.05
+    samples = []
+    for i in range(int(rate * duration)):
+        t = i / rate
+        envelope = math.exp(-3.8 * t)
+        tone = (math.sin(2 * math.pi * 1760 * t) +
+                0.62 * math.sin(2 * math.pi * 2217 * t) +
+                0.25 * math.sin(2 * math.pi * 2640 * t))
+        value = int(15000 * envelope * tone / 1.87)
+        samples.append(struct.pack("<h", max(-32767, min(32767, value))))
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(b"".join(samples))
+
 if len(sys.argv) > 1 and sys.argv[1] == "--manifest":
     patch_manifest()
+elif len(sys.argv) > 1 and sys.argv[1] == "--sound":
+    create_bell()
 else:
     inject_html()
